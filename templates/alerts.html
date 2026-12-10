@@ -1,2 +1,67 @@
-{% extends "base.html" %}{% block heading %}Security Alerts{% endblock %}{% block content %}
-<form class="search" method="get"><select name="status"><option value="">All statuses</option><option {% if status=='Open' %}selected{% endif %}>Open</option><option {% if status=='Acknowledged' %}selected{% endif %}>Acknowledged</option></select><button>Filter</button></form><div class="panel table-wrap"><table><thead><tr><th>Time</th><th>Severity</th><th>Reason</th><th>Event</th><th>Source IP</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for a in alerts %}<tr><td>{{ a.created_at }}</td><td><span class="pill {{ a.severity|lower }}">{{ a.severity }}</span></td><td>{{ a.reason }}</td><td>{{ a.event_type }}</td><td>{{ a.source_ip }}</td><td>{{ a.status }}</td><td>{% if a.status=='Open' %}<form method="post" action="{{ url_for('acknowledge', alert_id=a.id) }}"><button class="small">Acknowledge</button></form>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="empty">No alerts found.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "base.html" %}
+{% block heading %}Alerts{% endblock %}
+{% block content %}
+<div class="search">
+<form method="get" action="{{ url_for('alerts') }}">
+<input type="text" name="q" value="{{ q }}" placeholder="Search alerts…">
+<select name="status">
+<option value="">All statuses</option>
+{% for s in ['Open', 'Acknowledged', 'Resolved'] %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+</select>
+<select name="severity">
+<option value="">All severities</option>
+{% for s in ['Critical', 'High', 'Medium', 'Low'] %}<option value="{{ s }}" {% if severity == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+</select>
+<button type="submit">Filter</button>
+<a href="{{ url_for('alerts') }}"><button type="button" class="small">Clear</button></a>
+<a href="{{ url_for('export_alerts', status=status, severity=severity, q=q, format='csv') }}"><button type="button" class="small">Export CSV</button></a>
+</form>
+</div>
+<p class="muted">{{ total_count }} alert(s){% if total_pages > 1 %} — page {{ page }} of {{ total_pages }}{% endif %}</p>
+{% for a in alerts %}
+<div class="panel alert-card">
+<div class="alert-head">
+<span class="pill {{ a.severity|lower }}">{{ a.severity }}</span>
+<span class="pill {{ a.status|lower }}">{{ a.status }}</span>
+<strong>#{{ a.id }}</strong>
+<span class="muted">{{ a.timestamp }} · {{ a.source }} · {{ a.event_type }}</span>
+{% if a.source_ip %}<span class="muted">IP: {{ a.source_ip }}</span>{% endif %}
+{% if a.username %}<span class="muted">User: {{ a.username }}</span>{% endif %}
+<span class="score">Risk {{ a.risk_score }}</span>
+</div>
+<p><strong>Reason:</strong> {{ a.reason }}</p>
+{% if a.mitre_ids %}
+<p><strong>MITRE:</strong>
+{% for mid in a.mitre_ids.split(', ') %}<span class="pill">{{ mid.strip() }} — {{ mitre_catalog.get(mid.strip(), '') }}</span> {% endfor %}
+</p>
+{% endif %}
+{% if a.remediation %}<p><strong>Remediation:</strong> {{ a.remediation }}</p>{% endif %}
+<p class="muted">Created {{ a.created_at }}{% if a.acknowledged_at %} · Acknowledged {{ a.acknowledged_at }}{% endif %}</p>
+<div class="alert-actions">
+{% if a.status == 'Open' %}
+<form method="post" action="{{ url_for('acknowledge', alert_id=a.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="small">Acknowledge</button>
+</form>
+{% endif %}
+<form method="post" action="{{ url_for('update_alert', alert_id=a.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select name="status">
+{% for s in ['Open', 'Acknowledged', 'Resolved'] %}<option value="{{ s }}" {% if a.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+</select>
+<input type="text" name="notes" value="{{ a.notes }}" placeholder="Analyst notes…" maxlength="500">
+<button class="small">Update</button>
+</form>
+</div>
+</div>
+{% else %}
+<div class="panel empty">No alerts found. Load demo events to generate alerts.</div>
+{% endfor %}
+{% if total_pages > 1 %}
+<div class="pager">
+{% if page > 1 %}<a href="{{ url_for('alerts', status=status, severity=severity, q=q, page=page-1) }}"><button class="small">‹ Prev</button></a>{% endif %}
+<span class="muted">{{ page }} / {{ total_pages }}</span>
+{% if page < total_pages %}<a href="{{ url_for('alerts', status=status, severity=severity, q=q, page=page+1) }}"><button class="small">Next ›</button></a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

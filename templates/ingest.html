@@ -1,2 +1,22 @@
-{% extends "base.html" %}{% block heading %}Ingest Security Logs{% endblock %}{% block content %}
-<div class="panel upload"><h2>Upload event file</h2><p class="muted">Supported formats: UTF-8 CSV and JSON. Required columns/keys: timestamp, source, event_type.</p><form method="post" enctype="multipart/form-data"><input type="file" name="file" accept=".csv,.json" required><button>Import events</button></form></div><div class="panel"><h3>Example event format</h3><pre>{"timestamp":"2026-11-07T08:00:00Z","source":"Linux auth.log","event_type":"Failed login","username":"admin","source_ip":"203.0.113.10","details":"Authentication failure"}</pre></div>{% endblock %}
+{% extends "base.html" %}
+{% block heading %}Ingest logs{% endblock %}
+{% block content %}
+<div class="panel upload">
+<h2>Upload security logs</h2>
+<p class="muted">CSV, JSON, or NDJSON — max 5 MB. Required fields: timestamp, source, event_type.</p>
+<form method="post" action="{{ url_for('ingest') }}" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="file" name="file" accept=".csv,.json,.ndjson,.jsonl" required>
+<label class="checkbox"><input type="checkbox" name="deduplicate" value="1"> Skip duplicate events</label>
+<button type="submit">Upload and ingest</button>
+</form>
+</div>
+<div class="panel">
+<h2>Sample data</h2>
+<p class="muted">Load built-in demo data to explore the dashboard without uploading a file.</p>
+<div class="actions">
+<form method="post" action="{{ url_for('load_demo') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small">Load demo events</button></form>
+<form method="post" action="{{ url_for('load_attack_demo') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small">Load attack scenario</button></form>
+</div>
+</div>
+{% endblock %}

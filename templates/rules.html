@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block heading %}Detection Rules{% endblock %}
+{% block content %}
+<div class="grid-2">
+<div class="panel">
+<h2>Add rule</h2>
+<form method="post" action="{{ url_for('rules') }}" class="rule-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Name
+<input type="text" name="name" required maxlength="80" placeholder="Failed Authentication">
+</label>
+<label>Keywords (comma-separated)
+<input type="text" name="keywords" required placeholder="failed login, auth failure">
+</label>
+<label>MITRE ID
+<input type="text" name="mitre_id" maxlength="20" placeholder="T1110">
+</label>
+<label>Points (1–100)
+<input type="number" name="points" value="35" min="1" max="100">
+</label>
+<label>Reason (optional)
+<input type="text" name="reason" maxlength="200" placeholder="Defaults to rule name">
+</label>
+<button type="submit">Add rule</button>
+</form>
+</div>
+<div class="panel">
+<h2>Rules ({{ rules|length }})</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Name</th><th>Keywords</th><th>MITRE</th><th>Pts</th><th>On</th><th>Actions</th></tr></thead>
+<tbody>
+{% for r in rules %}
+<tr>
+<td>{{ r.name }}</td>
+<td class="muted">{{ r.keywords|join(', ') }}</td>
+<td>{% if r.mitre_id %}<span class="pill">{{ r.mitre_id }}</span>{% else %}—{% endif %}</td>
+<td>{{ r.points }}</td>
+<td>{% if r.enabled %}✓{% else %}✗{% endif %}</td>
+<td class="actions">
+<form method="post" action="{{ url_for('toggle_rule', rule_id=r.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="small">Toggle</button>
+</form>
+<form method="post" action="{{ url_for('delete_rule', rule_id=r.id) }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="small danger-btn">Delete</button>
+</form>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</div>
+{% endblock %}

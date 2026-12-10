@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — Mini SIEM</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-page">
+<div class="login-card">
+<h2>◈ MINI SIEM</h2>
+<p class="muted">Sign in to the security console</p>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash {{ category }}">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+<form method="post" action="{{ url_for('login') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Username
+<input type="text" name="username" value="{{ default_username }}" autofocus>
+</label>
+<label>Password
+<input type="password" name="password">
+</label>
+<button type="submit">Sign in</button>
+</form>
+{% if show_default_hint %}
+<p class="muted hint">Default credentials — username <code>{{ default_username }}</code> / password <code>siem-local-pass</code></p>
+{% endif %}
+</div>
+</body>
+</html>

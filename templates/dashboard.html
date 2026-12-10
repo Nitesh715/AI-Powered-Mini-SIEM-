@@ -1,4 +1,68 @@
-{% extends "base.html" %}{% block heading %}Security Overview{% endblock %}{% block content %}
-<section class="stats"><div class="stat"><span>Total events</span><strong>{{ total }}</strong></div><div class="stat"><span>Open alerts</span><strong>{{ open_alerts }}</strong></div><div class="stat danger"><span>Critical open</span><strong>{{ critical }}</strong></div></section>
-<div class="toolbar"><div><h2>Recent activity</h2><p class="muted">Latest ingested security events</p></div><form method="post" action="{{ url_for('load_demo') }}"><button>Load demo events</button></form></div>
-<div class="panel table-wrap"><table><thead><tr><th>Time</th><th>Source</th><th>Event</th><th>User</th><th>IP</th><th>Risk</th><th>Alert</th></tr></thead><tbody>{% for e in recent %}<tr><td>{{ e.timestamp }}</td><td>{{ e.source }}</td><td>{{ e.event_type }}</td><td>{{ e.username or '—' }}</td><td>{{ e.source_ip or '—' }}</td><td><span class="score">{{ e.risk_score }}</span></td><td>{% if e.alert_id %}<span class="pill {{ e.severity|lower }}">{{ e.severity }}</span>{% else %}<span class="muted">None</span>{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="empty">No events yet. Load the demo events to get started.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "base.html" %}
+{% block heading %}Security Overview{% endblock %}
+{% block content %}
+<section class="stats">
+<div class="stat"><span>Total events</span><strong>{{ total }}</strong></div>
+<div class="stat"><span>Open alerts</span><strong>{{ open_alerts }}</strong></div>
+<div class="stat danger"><span>Critical open</span><strong>{{ critical }}</strong></div>
+<div class="stat"><span>ML anomalies</span><strong>{{ ml_anomalies }}</strong></div>
+</section>
+
+<div class="toolbar">
+<div><h2>Recent activity</h2><p class="muted">Latest ingested security events</p></div>
+<div class="actions">
+<form method="post" action="{{ url_for('load_demo') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small">Load demo</button></form>
+<form method="post" action="{{ url_for('load_attack_demo') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small">Attack scenario</button></form>
+<form method="post" action="{{ url_for('reset_data') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small danger-btn">Reset</button></form>
+</div>
+</div>
+
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>Time</th><th>Source</th><th>Event</th><th>User</th><th>IP</th><th>Risk</th><th>Anom</th><th>Alert</th></tr></thead>
+<tbody>
+{% for e in recent %}
+<tr>
+<td>{{ e.timestamp }}</td>
+<td>{{ e.source }}</td>
+<td>{{ e.event_type }}</td>
+<td>{{ e.username or '—' }}</td>
+<td>{{ e.source_ip or '—' }}</td>
+<td><span class="score">{{ e.risk_score }}</span></td>
+<td>{% if e.anomaly_score >= 45 %}<span class="pill anomaly">{{ e.anomaly_score }}</span>{% else %}<span class="muted">{{ e.anomaly_score }}</span>{% endif %}</td>
+<td>{% if e.alert_id %}<span class="pill {{ e.severity|lower }}">{{ e.severity }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="empty">No events yet. Load demo events to get started.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+{% if by_severity and total_alerts > 0 %}
+<div class="grid-2">
+<div class="panel">
+<h2>Alerts by severity</h2>
+<div class="sev-bars">
+{% for s in by_severity %}
+<div class="sev-row">
+<span class="pill {{ s.severity|lower }}">{{ s.severity }}</span>
+<div class="bar-wrap"><div class="bar {{ s.severity|lower }}" style="width:{{ s.pct }}%"></div></div>
+<strong>{{ s.count }}</strong>
+</div>
+{% endfor %}
+</div>
+</div>
+<div class="panel">
+<h2>Top source IPs</h2>
+<table><thead><tr><th>IP</th><th>Events</th><th>Max risk</th></tr></thead><tbody>
+{% for ip in top_ips %}
+<tr><td>{{ ip.source_ip }}</td><td>{{ ip.n }}</td><td>{{ ip.max_risk }}</td></tr>
+{% else %}
+<tr><td colspan="3" class="empty">No data</td></tr>
+{% endfor %}
+</tbody></table>
+</div>
+</div>
+{% endif %}
+{% endblock %}

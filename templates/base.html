@@ -1,5 +1,49 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mini SIEM</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body><aside class="sidebar"><h2>◈ MINI SIEM</h2><p class="muted">Security Operations</p><nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('events') }}">Events</a><a href="{{ url_for('alerts') }}">Alerts</a><a href="{{ url_for('ingest') }}">Ingest logs</a></nav><div class="side-note">Local educational security monitoring</div></aside>
-<main><header><div><span class="eyebrow">SECURITY MONITORING</span><h1>{% block heading %}Overview{% endblock %}</h1></div><span class="live">● LOCAL INSTANCE</span></header>
-{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Mini SIEM{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="sidebar">
+<h2>◈ MINI SIEM</h2>
+<p class="muted">Security Operations</p>
+<nav>
+<a href="{{ url_for('dashboard') }}">Dashboard</a>
+<a href="{{ url_for('events') }}">Events</a>
+<a href="{{ url_for('alerts') }}">Alerts</a>
+<a href="{{ url_for('rules') }}">Rules</a>
+<a href="{{ url_for('ingest') }}">Ingest logs</a>
+</nav>
+<div class="side-note">
+{% if auth_enabled %}
+  {% if current_user %}Signed in as <strong>{{ current_user }}</strong>
+<form method="post" action="{{ url_for('logout') }}" class="inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="small">Sign out</button>
+</form>
+  {% else %}Not signed in{% endif %}
+{% else %}
+Auth disabled
+{% endif %}
+</div>
+</aside>
+<main>
+<header>
+<div>
+<span class="eyebrow">SECURITY MONITORING</span>
+<h1>{% block heading %}Overview{% endblock %}</h1>
+</div>
+<span class="live">● LOCAL INSTANCE</span>
+</header>
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% for category, message in messages %}
+<div class="flash {{ category }}">{{ message }}</div>
+{% endfor %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

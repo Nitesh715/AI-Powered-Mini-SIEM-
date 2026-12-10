@@ -1,2 +1,48 @@
-{% extends "base.html" %}{% block heading %}Event Explorer{% endblock %}{% block content %}
-<form class="search" method="get"><input name="q" value="{{ q }}" placeholder="Search source, event, username or IP"><button>Search</button></form><div class="panel table-wrap"><table><thead><tr><th>ID</th><th>Timestamp</th><th>Source</th><th>Event type</th><th>Username</th><th>Source IP</th><th>Risk score</th><th>Details</th></tr></thead><tbody>{% for e in events %}<tr><td>{{ e.id }}</td><td>{{ e.timestamp }}</td><td>{{ e.source }}</td><td>{{ e.event_type }}</td><td>{{ e.username or '—' }}</td><td>{{ e.source_ip or '—' }}</td><td>{{ e.risk_score }}</td><td>{{ e.details }}</td></tr>{% else %}<tr><td colspan="8" class="empty">No matching events.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% extends "base.html" %}
+{% block heading %}Events{% endblock %}
+{% block content %}
+<div class="search">
+<form method="get" action="{{ url_for('events') }}">
+<input type="text" name="q" value="{{ q }}" placeholder="Search events…">
+<select name="risk">
+<option value="">All risk levels</option>
+<option value="alerting" {% if min_risk == 'alerting' %}selected{% endif %}>Alerting only</option>
+<option value="anomaly" {% if min_risk == 'anomaly' %}selected{% endif %}>ML anomalies</option>
+</select>
+<button type="submit">Filter</button>
+<a href="{{ url_for('events') }}"><button type="button" class="small">Clear</button></a>
+<a href="{{ url_for('export_events', q=q, risk=min_risk, format='csv') }}"><button type="button" class="small">Export CSV</button></a>
+<a href="{{ url_for('export_events', q=q, risk=min_risk, format='json') }}"><button type="button" class="small">Export JSON</button></a>
+</form>
+</div>
+<p class="muted">{{ total_count }} event(s){% if total_pages > 1 %} — page {{ page }} of {{ total_pages }}{% endif %}</p>
+<div class="panel table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Time</th><th>Source</th><th>Event</th><th>User</th><th>IP</th><th>Risk</th><th>Anom</th><th>Details</th></tr></thead>
+<tbody>
+{% for e in events %}
+<tr>
+<td>{{ e.id }}</td>
+<td>{{ e.timestamp }}</td>
+<td>{{ e.source }}</td>
+<td>{{ e.event_type }}</td>
+<td>{{ e.username or '—' }}</td>
+<td>{{ e.source_ip or '—' }}</td>
+<td><span class="score">{{ e.risk_score }}</span></td>
+<td>{% if e.anomaly_score >= 45 %}<span class="pill anomaly">{{ e.anomaly_score }}</span>{% else %}{{ e.anomaly_score }}{% endif %}</td>
+<td class="details-cell">{{ e.details }}</td>
+</tr>
+{% else %}
+<tr><td colspan="9" class="empty">No events found.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% if total_pages > 1 %}
+<div class="pager">
+{% if page > 1 %}<a href="{{ url_for('events', q=q, risk=min_risk, page=page-1) }}"><button class="small">‹ Prev</button></a>{% endif %}
+<span class="muted">{{ page }} / {{ total_pages }}</span>
+{% if page < total_pages %}<a href="{{ url_for('events', q=q, risk=min_risk, page=page+1) }}"><button class="small">Next ›</button></a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}
