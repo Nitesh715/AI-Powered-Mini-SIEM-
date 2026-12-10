@@ -146,7 +146,7 @@ def _text_complexity(details):
     if not text:
         return 0.0
     length_term = min(len(text) / 180.0, 2.0)
-    special = sum(1 for ch in text if ch in "=;|/$`\"'")
+    special = sum(1 for ch in text if ch in "=;|/$`\\\"'")
     density_term = (special / len(text)) * 2.0
     return round(length_term + density_term, 4)
 
