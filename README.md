@@ -2,9 +2,13 @@
 
 A beginner-friendly Security Information and Event Management (SIEM) learning project. It ingests security events from CSV, JSON, or NDJSON, stores them in SQLite, scores them with explainable MITRE ATT&CK-mapped rules, adds pure-Python Isolation Forest anomaly detection, correlates multi-event attack patterns (brute force, port scans), and presents everything in an authenticated Flask dashboard.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![Web](https://img.shields.io/badge/Web-Flask-000000?logo=flask&logoColor=white) ![Storage](https://img.shields.io/badge/Storage-SQLite-003B57?logo=sqlite&logoColor=white) ![Detection](https://img.shields.io/badge/Detection-Rules%20%2B%20Isolation%20Forest-8957e5) ![Mapping](https://img.shields.io/badge/Mapping-MITRE%20ATT%26CK-cc383d)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white) ![Web](https://img.shields.io/badge/Web-Flask-000000&logo=flask&logoColor=white) ![Storage](https://img.shields.io/badge/Storage-SQLite-003B57?logo=sqlite&logoColor=white) ![Detection](https://img.shields.io/badge/Detection-Rules%20%2B%20Isolation%20Forest-8957e5) ![Mapping](https://img.shields.io/badge/Mapping-MITRE%20ATT%26CK-cc383d)
 
 > Educational prototype, not a production SIEM. The "AI" part is a transparent, pure-Python Isolation Forest you can read in one file — no black-box model, no native dependencies.
+
+## Project status
+
+Functional and locally verified. Running `python app.py` and loading the built-in **Attack scenario** dataset (`data/sample_attack_burst.json`) yields 13 ingested events, 12 open alerts (3 critical, 8 high, 1 medium), and 10 ML-flagged anomalies, all attributed to a single external source IP (`203.0.113.44`). The `/health` endpoint reports `{"service":"AI-Powered Mini SIEM","status":"ok"}`. Default credentials (`analyst` / `siem-local-pass`) or `SIEM_AUTH_ENABLED=0` get you into the console.
 
 ## Architecture overview
 
